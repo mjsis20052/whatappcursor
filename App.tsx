@@ -355,6 +355,36 @@ const AppInternal: React.FC = () => {
     }
   }, [isMobile, fetchConversation]);
 
+  // Auto-refresco de conversación cada 15s mientras haya contacto activo
+  useEffect(() => {
+    if (!activeContact) return;
+    const intervalId = setInterval(() => {
+      fetchConversation(activeContact.phoneNumber).then((twilioMsgs) => {
+        if (!Array.isArray(twilioMsgs) || twilioMsgs.length === 0) return;
+        setLocalMessages((prev) => {
+          const existingBySid = new Set(prev.filter(m => m.contactId === activeContact.id).map(m => m.id));
+          const mapped = twilioMsgs.map((m) => ({
+            id: m.sid,
+            contactId: activeContact.id,
+            text: m.body || '',
+            timestamp: (m.dateCreated ? new Date(m.dateCreated).toISOString() : new Date().toISOString()),
+            isIncoming: m.direction === 'inbound' || (m.from && String(m.from).includes(activeContact.phoneNumber)),
+            status: m.direction === 'inbound' ? undefined : (m.status as unknown as MessageStatus | undefined),
+          } as Message));
+          const onlyNew = mapped.filter(m => !existingBySid.has(m.id));
+          if (onlyNew.length === 0) return prev;
+          const updated = [...prev, ...onlyNew].sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
+          const last = updated.filter(m => m.contactId === activeContact.id).slice(-1)[0];
+          if (last) {
+            setLocalContacts((prevContacts) => prevContacts.map(c => c.id === activeContact.id ? { ...c, lastMessage: last.text, lastMessageTime: last.timestamp, lastActivity: last.timestamp } : c));
+          }
+          return updated;
+        });
+      }).catch(() => {});
+    }, 15000);
+    return () => clearInterval(intervalId);
+  }, [activeContact, fetchConversation]);
+
   const handleClearActiveChat = useCallback(() => {
     setActiveContact(null);
     if (isMobile) {
