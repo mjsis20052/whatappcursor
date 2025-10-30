@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>redganadora.net</title>
+    <!-- PWA Manifest & Theme -->
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#25D366" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class', // Habilita el modo oscuro basado en la clase 'dark' en el HTML
+            theme: {
+                extend: {
+                    colors: {
+                        // Referencia a las variables CSS
+                        'color-primary': 'var(--color-primary)',
+                        'color-secondary': 'var(--color-secondary)',
+                        'color-accent': 'var(--color-accent)',
+                        
+                        'bg-app': 'var(--bg-app)',
+                        'bg-sidebar': 'var(--bg-sidebar)',
+                        'bg-header': 'var(--bg-header)',
+                        'bg-chat-window': 'var(--bg-chat-window)',
+                        'bg-input': 'var(--bg-input)',
+                        'bg-panel': 'var(--bg-panel)',
+                        'bg-list-item-hover': 'var(--bg-list-item-hover)',
+                        'bg-list-item-active': 'var(--bg-list-item-active)',
+                        'bg-bubble-received': 'var(--bg-bubble-received)',
+                        'bg-bubble-sent': 'var(--bg-bubble-sent)',
+                        'bg-status-success': 'var(--bg-status-success)',
+                        'bg-status-error': 'var(--bg-status-error)',
+                        'bg-status-info': 'var(--bg-status-info)',
+
+                        'text-primary': 'var(--text-primary)',
+                        'text-secondary': 'var(--text-secondary)',
+                        'text-link': 'var(--text-link)',
+                        'text-header': 'var(--text-header)',
+                        'text-bubble-received': 'var(--text-bubble-received)',
+                        'text-bubble-sent': 'var(--text-bubble-sent)',
+                        'text-status-success': 'var(--text-status-success)',
+                        'text-status-error': 'var(--text-status-error)',
+                        'text-status-info': 'var(--text-status-info)',
+
+                        'border-color': 'var(--border-color)',
+                        'border-panel': 'var(--border-panel)',
+                        'shadow-color': 'var(--shadow-color)',
+
+                        // Mantener los nombres originales para evitar ruptura de referencias donde no se puedan usar variables.
+                        // Sin embargo, se priorizará el uso de las variables CSS.
+                        'whatsapp-green': '#25D366', // Fallback o para casos específicos
+                        'whatsapp-light-green': '#075E54', 
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen", "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+        #root { height: 100vh; width: 100vw; overflow: hidden; }
+        
+        /* Base (Default / Light) Theme - Fallback si no hay clase específica */
+        :root {
+          /* Core */
+          --color-primary: #25D366; /* whatsapp-green */
+          --color-secondary: #075E54; /* whatsapp-light-green */
+          --color-accent: #34B7F1; /* Example for text accent */
+
+          /* Backgrounds */
+          --bg-app: #ECE5DD; /* whatsapp-bg-light */
+          --bg-sidebar: #F0F2F5; /* A common light gray for sidebar */
+          --bg-header: var(--color-secondary);
+          --bg-chat-window: #E0E2DA; /* Lighter variant for chat area */
+          --bg-input: #FFFFFF;
+          --bg-panel: #FFFFFF;
+          --bg-list-item-hover: #F5F5F5;
+          --bg-list-item-active: var(--color-secondary);
+          --bg-bubble-received: #FFFFFF; /* whatsapp-bubble-received */
+          --bg-bubble-sent: #DCF8C6;   /* whatsapp-bubble-sent */
+          --bg-status-success: #D4EDDA;
+          --bg-status-error: #F8D7DA;
+          --bg-status-info: #CCE5FF;
+
+          /* Text Colors */
+          --text-primary: #1C1C1C; /* Dark text for light backgrounds */
+          --text-secondary: #606060;
+          --text-link: #007BFF;
+          --text-header: #FFFFFF;
+          --text-bubble-received: #1C1C1C;
+          --text-bubble-sent: #1C1C1C;
+          --text-status-success: #155724;
+          --text-status-error: #721C24;
+          --text-status-info: #004085;
+
+          /* Borders & Shadows */
+          --border-color: #E0E0E0;
+          --border-panel: #D0D0D0;
+          --shadow-color: rgba(0, 0, 0, 0.1);
+        }
+
+        /* Tema Explícito: Default (Claro) */
+        .color-theme-default {
+          /* Core */
+          --color-primary: #25D366; /* whatsapp-green */
+          --color-secondary: #075E54; /* whatsapp-light-green */
+          --color-accent: #34B7F1; /* Example for text accent */
+
+          /* Backgrounds */
+          --bg-app: #ECE5DD; /* whatsapp-bg-light */
+          --bg-sidebar: #F0F2F5; /* A common light gray for sidebar */
+          --bg-header: var(--color-secondary);
+          --bg-chat-window: #E0E2DA; /* Lighter variant for chat area */
+          --bg-input: #FFFFFF;
+          --bg-panel: #FFFFFF;
+          --bg-list-item-hover: #F5F5F5;
+          --bg-list-item-active: var(--color-secondary);
+          --bg-bubble-received: #FFFFFF; /* whatsapp-bubble-received */
+          --bg-bubble-sent: #DCF8C6;   /* whatsapp-bubble-sent */
+          --bg-status-success: #D4EDDA;
+          --bg-status-error: #F8D7DA;
+          --bg-status-info: #CCE5FF;
+
+          /* Text Colors */
+          --text-primary: #1C1C1C; /* Dark text for light backgrounds */
+          --text-secondary: #606060;
+          --text-link: #007BFF;
+          --text-header: #FFFFFF;
+          --text-bubble-received: #1C1C1C;
+          --text-bubble-sent: #1C1C1C;
+          --text-status-success: #155724;
+          --text-status-error: #721C24;
+          --text-status-info: #004085;
+
+          /* Borders & Shadows */
+          --border-color: #E0E0E0;
+          --border-panel: #D0D0D0;
+          --shadow-color: rgba(0, 0, 0, 0.1);
+        }
+
+        /* Tema: Oscuro */
+        .color-theme-oscuro {
+          --bg-app: #0f1416; /* whatsapp-bg-dark */
+          --bg-sidebar: #1C272C; /* Darker grey for sidebar */
+          --bg-header: var(--color-secondary);
+          --bg-chat-window: #0f1416;
+          --bg-input: #2A3942;
+          --bg-panel: #2A3942;
+          --bg-list-item-hover: #2A3942;
+          --bg-list-item-active: var(--color-secondary);
+          --bg-bubble-received: #2A3942; /* whatsapp-bubble-dark-received */
+          --bg-bubble-sent: #005C4B;   /* whatsapp-bubble-dark-sent */
+          --bg-status-success: #0A3C12;
+          --bg-status-error: #4F1D21;
+          --bg-status-info: #002854;
+
+          --text-primary: #E0E0E0; /* Light text for dark backgrounds */
+          --text-secondary: #B0B0B0;
+          --text-link: #66B2FF;
+          --text-header: #FFFFFF;
+          --text-bubble-received: #E0E0E0;
+          --text-bubble-sent: #E0E0E0;
+          --text-status-success: #9BEEA5;
+          --text-status-error: #F5C6CB;
+          --text-status-info: #B8DAFF;
+
+          /* Borders & Shadows */
+          --border-color: #2A3942;
+          --border-panel: #3A4A5A;
+          --shadow-color: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Tema: Celestial */
+        .color-theme-celestial {
+          --color-primary: #7B68EE; /* MediumSlateBlue */
+          --color-secondary: #483D8B; /* DarkSlateBlue */
+          --color-accent: #FF69B4; /* HotPink */
+
+          --bg-app: #E6E6FA; /* Lavender */
+          --bg-sidebar: #D8BFD8; /* Thistle */
+          --bg-header: var(--color-secondary);
+          --bg-chat-window: #F0F8FF; /* AliceBlue */
+          --bg-input: #FFFFFF;
+          --bg-panel: #FFFFFF;
+          --bg-list-item-hover: #E0FFFF; /* Azure */
+          --bg-list-item-active: var(--color-secondary);
+          --bg-bubble-received: #E0FFFF;
+          --bg-bubble-sent: #FFDAB9; /* PeachPuff */
+
+          --text-primary: #2F4F4F; /* DarkSlateGray */
+          --text-secondary: #6A5ACD; /* SlateBlue */
+          --text-link: #8A2BE2; /* BlueViolet */
+          --text-header: #FFFFFF;
+          --text-bubble-received: #2F4F4F;
+          --text-bubble-sent: #2F4F4F;
+
+          --border-color: #C0C0C0;
+          --border-panel: #B0B0B0;
+          --shadow-color: rgba(0, 0, 0, 0.15);
+        }
+
+        /* Tema: Ensoñación */
+        .color-theme-ensonacion {
+          --color-primary: #FF1493; /* DeepPink */
+          --color-secondary: #C71585; /* MediumVioletRed */
+          --color-accent: #EE82EE; /* Violet */
+
+          --bg-app: #FFF0F5; /* LavenderBlush */
+          --bg-sidebar: #FFE4E1; /* MistyRose */
+          --bg-header: var(--color-secondary);
+          --bg-chat-window: #F8F8FF; /* GhostWhite */
+          --bg-input: #FFFFFF;
+          --bg-panel: #FFFFFF;
+          --bg-list-item-hover: #FFF5EE; /* SeaShell */
+          --bg-list-item-active: var(--color-secondary);
+          --bg-bubble-received: #FFF5EE;
+          --bg-bubble-sent: #FFC0CB; /* Pink */
+
+          --text-primary: #4B0082; /* Indigo */
+          --text-secondary: #800080; /* Purple */
+          --text-link: #FF69B4; /* HotPink */
+          --text-header: #FFFFFF;
+          --text-bubble-received: #4B0082;
+          --text-bubble-sent: #4B0082;
+
+          --border-color: #D8BFD8;
+          --border-panel: #DDA0DD;
+          --shadow-color: rgba(0, 0, 0, 0.15);
+        }
+
+        /* Tema: Enfoque */
+        .color-theme-enfoque {
+          --color-primary: #00CED1; /* DarkTurquoise */
+          --color-secondary: #20B2AA; /* LightSeaGreen */
+          --color-accent: #3CB371; /* MediumSeaGreen */
+
+          --bg-app: #E0FFFF; /* Azure */
+          --bg-sidebar: #B0E0E6; /* PowderBlue */
+          --bg-header: var(--color-secondary);
+          --bg-chat-window: #F0FFFF; /* Azure */
+          --bg-input: #FFFFFF;
+          --bg-panel: #FFFFFF;
+          --bg-list-item-hover: #ADD8E6; /* LightBlue */
+          --bg-list-item-active: var(--color-secondary);
+          --bg-bubble-received: #ADD8E6;
+          --bg-bubble-sent: #98FB98; /* PaleGreen */
+
+          --text-primary: #004D40; /* Dark green */
+          --text-secondary: #00695C; /* More dark green */
+          --text-link: #00897B; /* Teal */
+          --text-header: #FFFFFF;
+          --text-bubble-received: #004D40;
+          --text-bubble-sent: #004D40;
+
+          --border-color: #87CEEB;
+          --border-panel: #6A96C2;
+          --shadow-color: rgba(0, 0, 0, 0.15);
+        }
+
+        /* Tema: Fantasma */
+        .color-theme-fantasma {
+          --color-primary: #FF69B4; /* HotPink */
+          --color-secondary: #800080; /* Purple */
+          --color-accent: #DA70D6; /* Orchid */
+
+          --bg-app: #1A1A2E; /* Dark blue-purple */
+          --bg-sidebar: #2C0F2C; /* Darker purple */
+          --bg-header: var(--color-secondary);
+          --bg-chat-window: #0F0F1A;
+          --bg-input: #3A3A4A;
+          --bg-panel: #3A3A4A;
+          --bg-list-item-hover: #3A3A4A;
+          --bg-list-item-active: var(--color-secondary);
+          --bg-bubble-received: #2A2A3E;
+          --bg-bubble-sent: #5C2A5C;
+
+          --text-primary: #F0F0F0;
+          --text-secondary: #D0D0D0;
+          --text-link: #FF69B4;
+          --text-header: #FFFFFF;
+          --text-bubble-received: #F0F0F0;
+          --text-bubble-sent: #F0F0F0;
+
+          --border-color: #5A5A6A;
+          --border-panel: #6A6A7A;
+          --shadow-color: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Tema: Rebelde */
+        .color-theme-rebelde {
+          --color-primary: #FFD700; /* Gold */
+          --color-secondary: #DC143C; /* Crimson */
+          --color-accent: #8B0000; /* DarkRed */
+
+          --bg-app: #000000; /* Black */
+          --bg-sidebar: #1A1A1A;
+          --bg-header: var(--color-secondary);
+          --bg-chat-window: #0A0A0A;
+          --bg-input: #2C2C2C;
+          --bg-panel: #2C2C2C;
+          --bg-list-item-hover: #2C2C2C;
+          --bg-list-item-active: var(--color-secondary);
+          --bg-bubble-received: #3A3A3A;
+          --bg-bubble-sent: #DC143C;
+
+          --text-primary: #F0F0F0;
+          --text-secondary: #D0D0D0;
+          --text-link: #FFD700;
+          --text-header: #F0F0F0;
+          --text-bubble-received: #F0F0F0;
+          --text-bubble-sent: #F0F0F0;
+
+          --border-color: #4A4A4A;
+          --border-panel: #5A5A5A;
+          --shadow-color: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Estilos de Borde */
+        .border-style-sencillo .message-bubble,
+        .border-style-sencillo .chat-input-field,
+        .border-style-sencillo .panel-input,
+        .border-style-sencillo .panel-button {
+          border-width: 1px !important;
+          border-color: var(--border-color) !important;
+          border-radius: 0.25rem !important; /* Tailwind's rounded-md */
+        }
+        
+        .border-style-refinado .message-bubble-received,
+        .border-style-refinado .message-bubble-sent,
+        .border-style-refinado .chat-input-field,
+        .border-style-refinado .panel-input,
+        .border-style-refinado .panel-button {
+          border: 2px solid var(--border-color);
+          box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .border-style-gradiente .message-bubble-received,
+        .border-style-gradiente .message-bubble-sent,
+        .border-style-gradiente .chat-input-field,
+        .border-style-gradiente .panel-input,
+        .border-style-gradiente .panel-button {
+          border: 3px solid transparent;
+          border-image: linear-gradient(to right, var(--color-primary), var(--color-accent)) 1;
+          border-image-slice: 1;
+        }
+
+        .border-style-neon .message-bubble-received,
+        .border-style-neon .message-bubble-sent,
+        .border-style-neon .chat-input-field,
+        .border-style-neon .panel-input,
+        .border-style-neon .panel-button {
+          border: 1px solid var(--color-accent);
+          box-shadow: 0 0 8px var(--color-accent);
+        }
+
+        .border-style-acentuado .message-bubble-received,
+        .border-style-acentuado .message-bubble-sent,
+        .border-style-acentuado .chat-input-field,
+        .border-style-acentuado .panel-input,
+        .border-style-acentuado .panel-button {
+          border-top: 4px solid var(--color-primary);
+          border-left: 1px solid var(--border-color);
+          border-right: 1px solid var(--border-color);
+          border-bottom: 1px solid var(--border-color);
+        }
+
+        .border-style-doble .message-bubble-received,
+        .border-style-doble .message-bubble-sent,
+        .border-style-doble .chat-input-field,
+        .border-style-doble .panel-input,
+        .border-style-doble .panel-button {
+          border: 2px solid var(--color-primary);
+          box-shadow: 0 0 0 2px var(--color-accent); /* Inner shadow for double effect */
+        }
+
+
+        /* Scrollbar styles for modern browsers */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background-color: rgba(0, 0, 0, 0.1);
+        }
+        .custom-scrollbar-dark::-webkit-scrollbar-thumb {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        .custom-scrollbar-dark::-webkit-scrollbar-track {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+    </style>
+<script type="importmap">
+{
+  "imports": {
+    "react/": "https://aistudiocdn.com/react@^19.2.0/",
+    "react": "https://aistudiocdn.com/react@^19.2.0",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.27.0",
+    "lucide-react": "https://aistudiocdn.com/lucide-react@^0.548.0",
+    "react-router-dom": "https://aistudiocdn.com/react-router-dom@^7.9.4",
+    "framer-motion": "https://aistudiocdn.com/framer-motion@^12.23.24",
+    "react-responsive": "https://aistudiocdn.com/react-responsive@^10.0.1",
+    "uuid": "https://aistudiocdn.com/uuid@^13.0.0"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body>
+    <noscript>Necesitas habilitar JavaScript para ejecutar esta aplicación.</noscript>
+    <div id="root"></div>
+    <script type="module" src="/index.tsx"></script>
+    <script>
+      // Service Worker registration
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('DOMContentLoaded', () => { // Cambiado de 'load' a 'DOMContentLoaded'
+          // Construct the service worker URL by directly concatenating origin and path
+          // This approach is often more resilient in complex hosting environments.
+          const swUrl = window.location.origin + '/service-worker.js';
+          
+          navigator.serviceWorker.register(swUrl)
+            .then(registration => {
+              console.log('Service Worker registrado con éxito:', registration);
+            })
+            .catch(error => {
+              console.error('Fallo el registro del Service Worker:', error);
+            });
+        });
+      }
+    </script>
+</body>
+</html>
