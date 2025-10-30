@@ -50,6 +50,8 @@ import {
 import { sendMessage as sendTwilioMessage, checkTwilioConnection, fetchConversation } from './services/twilioService'; // Importar checkTwilioConnection
 import { Content } from '@google/genai';
 import { useAppearance } from './hooks/useAppearance';
+import Modal from './components/Modal';
+import { Plus } from 'lucide-react';
 
 // Define el componente interno que contendrá la lógica principal de la aplicación
 const AppInternal: React.FC = () => {
@@ -68,6 +70,10 @@ const AppInternal: React.FC = () => {
   const [isMobile, setIsMobile] = useState<boolean>(window.innerWidth < 768);
   const [isMobileNavOpen, setIsMobileNavOpen] = useState<boolean>(false);
   const [deferredPrompt, setDeferredPrompt] = useState<Event | null>(null);
+  const [showAddContactModal, setShowAddContactModal] = useState<boolean>(false);
+  const [newContactName, setNewContactName] = useState<string>('');
+  const [newContactPhone, setNewContactPhone] = useState<string>('');
+  const [newContactAvatar, setNewContactAvatar] = useState<string>('https://picsum.photos/100/100?random=5');
 
   const { addToast } = useToast();
   const { colorTheme, borderStyle, isDark } = useAppearance();
@@ -583,6 +589,17 @@ const AppInternal: React.FC = () => {
           (currentMobileView === MobileView.CHATS || currentMobileView === MobileView.CHAT_WINDOW) ? (
             <>
               <div className="w-80 border-r border-border-color bg-bg-sidebar overflow-y-auto custom-scrollbar">
+                <div className="flex items-center justify-between p-3 border-b border-border-color">
+                  <h4 className="text-text-header font-semibold">Chats</h4>
+                  <button
+                    onClick={() => setShowAddContactModal(true)}
+                    className="p-2 rounded-full text-text-header hover:bg-white hover:bg-opacity-20 transition-colors"
+                    aria-label="Agregar contacto"
+                    title="Agregar contacto"
+                  >
+                    <Plus className="h-5 w-5" />
+                  </button>
+                </div>
                 {contacts.map((contact) => (
                   <li key={contact.id}>
                     <button
@@ -630,6 +647,74 @@ const AppInternal: React.FC = () => {
                 isMobile={false}
                 onAddTransaction={handleAddTransaction}
               />
+              {/* Modal Agregar Contacto (rápido) */}
+              <Modal isOpen={showAddContactModal} onClose={() => setShowAddContactModal(false)} title="Añadir Nuevo Contacto">
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (!newContactName.trim() || !newContactPhone.trim()) return;
+                    handleAddContact({
+                      id: uuid(),
+                      name: newContactName.trim(),
+                      phoneNumber: newContactPhone.trim(),
+                      avatar: newContactAvatar.trim() || 'https://picsum.photos/100/100?random=5',
+                      balance: 0,
+                      lastActivity: new Date().toISOString(),
+                    });
+                    setShowAddContactModal(false);
+                    setNewContactName('');
+                    setNewContactPhone('');
+                    setNewContactAvatar('https://picsum.photos/100/100?random=5');
+                  }}
+                  className="space-y-4"
+                >
+                  <div>
+                    <label className="block text-sm font-medium text-text-secondary">Nombre</label>
+                    <input
+                      type="text"
+                      value={newContactName}
+                      onChange={(e) => setNewContactName(e.target.value)}
+                      className="mt-1 block w-full rounded-md border-border-color shadow-sm focus:border-color-primary focus:ring focus:ring-color-primary focus:ring-opacity-50 bg-bg-input text-text-primary placeholder-text-secondary panel-input"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-text-secondary">Teléfono</label>
+                    <input
+                      type="text"
+                      value={newContactPhone}
+                      onChange={(e) => setNewContactPhone(e.target.value)}
+                      placeholder="ej. +5492245506078"
+                      className="mt-1 block w-full rounded-md border-border-color shadow-sm focus:border-color-primary focus:ring focus:ring-color-primary focus:ring-opacity-50 bg-bg-input text-text-primary placeholder-text-secondary panel-input"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-text-secondary">URL Avatar (opcional)</label>
+                    <input
+                      type="text"
+                      value={newContactAvatar}
+                      onChange={(e) => setNewContactAvatar(e.target.value)}
+                      className="mt-1 block w-full rounded-md border-border-color shadow-sm focus:border-color-primary focus:ring focus:ring-color-primary focus:ring-opacity-50 bg-bg-input text-text-primary placeholder-text-secondary panel-input"
+                    />
+                  </div>
+                  <div className="flex justify-end space-x-2 mt-4">
+                    <button
+                      type="button"
+                      onClick={() => setShowAddContactModal(false)}
+                      className="inline-flex justify-center py-2 px-4 border border-border-panel shadow-sm text-sm font-medium rounded-md text-text-primary bg-bg-input hover:bg-bg-list-item-hover panel-button"
+                    >
+                      Cancelar
+                    </button>
+                    <button
+                      type="submit"
+                      className="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-color-primary hover:bg-color-secondary focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-color-primary panel-button"
+                    >
+                      Añadir Contacto
+                    </button>
+                  </div>
+                </form>
+              </Modal>
             </>
           ) : (
             <main className={`flex-1 flex flex-col h-full w-full overflow-y-auto ${isDark ? 'custom-scrollbar-dark' : 'custom-scrollbar'}`}>
